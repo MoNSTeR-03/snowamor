@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Pasión Ártica ❄️ Ryoko</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a2a3a 0%, #05161f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            overflow-x: hidden;
+            padding: 12px;
+        }
+
+        .arctic-world {
+            position: relative;
+            width: 1300px;
+            max-width: 100%;
+            height: 90vh;
+            min-height: 580px;
+            background: radial-gradient(circle at 30% 20%, #1c4e6e, #042c3e);
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.5), inset 0 1px 4px rgba(255,255,255,0.2);
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid rgba(200, 230, 255, 0.6);
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .items-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        .arctic-item {
+            position: absolute;
+            pointer-events: auto;
+            cursor: pointer;
+            filter: drop-shadow(0 8px 15px rgba(0,0,0,0.4));
+            transition: transform 0.2s ease, filter 0.2s;
+            width: clamp(55px, 13vw, 80px);
+            text-align: center;
+            z-index: 25;
+        }
+
+        .arctic-item:active {
+            transform: scale(0.92);
+        }
+
+        .item-emoji {
+            font-size: clamp(45px, 12vw, 68px);
+            display: block;
+            transition: all 0.2s;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.4);
+        }
+
+        .message-panel {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            background: rgba(15, 30, 45, 0.92);
+            backdrop-filter: blur(18px);
+            border-radius: 32px;
+            padding: 16px 20px;
+            color: #fff5ea;
+            font-size: clamp(0.9rem, 4vw, 1.2rem);
+            font-weight: 600;
+            text-align: center;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            font-style: normal;
+            border: 1px solid rgba(255, 220, 180, 0.8);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4), 0 0 20px rgba(180, 220, 255, 0.4);
+            z-index: 30;
+            transition: all 0.3s ease;
+            max-height: 35vh;
+            overflow-y: auto;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            text-shadow: 0 0 6px rgba(200, 220, 255, 0.5);
+        }
+
+        .romantic-text {
+            font-size: clamp(0.85rem, 3.8vw, 1.15rem);
+            letter-spacing: 0.3px;
+            word-break: break-word;
+        }
+
+        .poem-area {
+            background: rgba(0, 0, 0, 0.75);
+            border-radius: 32px;
+            padding: 14px 20px;
+            margin-top: 6px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            font-style: normal;
+            font-weight: 500;
+            white-space: pre-line;
+            font-size: clamp(0.8rem, 3.5vw, 1rem);
+            max-height: 40vh;
+            overflow-y: auto;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            text-shadow: 0 0 4px rgba(255, 200, 200, 0.3);
+            border: 1px solid rgba(255, 220, 180, 0.4);
+        }
+
+        .item-counter {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            background: #bfd9ffdd;
+            backdrop-filter: blur(8px);
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #1a2a3a;
+            font-family: monospace;
+            font-size: clamp(0.9rem, 4vw, 1.2rem);
+            z-index: 35;
+            border: 1px solid #cceeff;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+            pointer-events: none;
+        }
+
+        /* Texto en la montaña */
+        .mountain-text {
+            position: absolute;
+            bottom: 28%;
+            left: 15%;
+            font-size: clamp(14px, 4vw, 28px);
+            font-weight: 900;
+            color: rgba(255, 250, 210, 0.25);
+            text-shadow: 0 0 10px rgba(255,200,150,0.3);
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            letter-spacing: 3px;
+            transform: rotate(-8deg);
+            pointer-events: none;
+            z-index: 3;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 700px) {
+            .arctic-item { width: 55px; }
+            .item-emoji { font-size: 48px; }
+            .message-panel { padding: 12px 16px; }
+            .mountain-text { font-size: 12px; bottom: 30%; left: 10%; }
+        }
+
+        @keyframes slowDrift {
+            0% { transform: translateX(0px) translateY(0px); }
+            100% { transform: translateX(12px) translateY(4px); }
+        }
+    </style>
+</head>
+<body>
+<div class="arctic-world" id="arcticWorld">
+    <canvas id="arcticCanvas"></canvas>
+    <div class="items-layer" id="itemsLayer"></div>
+    <div class="mountain-text">❄️ RYOKO ❄️ TE AMO MI ALMA 🌨️</div>
+    <div class="message-panel" id="messagePanel">
+        <div class="romantic-text" id="msgText">❄️ Toca cada objeto ártico: Oso, Té, Plátano y Fresa. Cada uno esconderá una carta de fuego para ti, Ryoko 🔥</div>
+        <div id="poemDisplay" style="display: none;" class="poem-area"></div>
+    </div>
+    <div class="item-counter" id="itemCounter">🧸 0 / 6 🌹</div>
+</div>
+
+<script>
+    (function() {
+        // OBJETOS ÁRTICOS: oso, té rojo, banana, fresa (repetimos para 6 mensajes)
+        // 6 objetos: oso polar, té rojo, banana, fresa, oso otra vez con mensaje diferente, té con otro mensaje
+        const itemEmojis = ["🐻‍❄️", "🍵", "🍌", "🍓", "🐻‍❄️", "🍵"];
+        const itemNames = ["Oso Polar", "Té Rojo", "Banana", "Fresa", "Oso Ardiente", "Té de Pasión"];
+        
+        // Mensajes largos, románticos y SEXY 🔥 (subidito de tono, pasión, cuerpo)
+        const itemMessages = [
+            "❄️ Ryoko, cuando rozo tu mano siento cómo la nieve se derrite. Quiero apretar tus dedos entre los míos y deslizar mi lengua por tu cuello, sentir tu calor quemando mi piel congelada. Tu risa podría revivir muertos y tus ojos encienden glaciares. 🔥",
+            "🍵 Este té rojo es tibio, pero nada comparado a tus labios. Cada vez que muerdo suavemente tu boca, sabes que voy a querer más. Tu cuerpo es mi hoguera en medio de esta tormenta ártica. Te adoro, mi volcán de hielo. 💋",
+            "🍌 Ryoko, tu silueta curva como esta fruta, pero mucho más provocadora. Cuando me miras desde arriba con esa sonrisa, se me olvida respirar. Quiero recorrer cada centímetro de tu espalda, sentir tus caderas y perderme en tu calor. 🌡️",
+            "🍓 Eres más dulce que cualquier fruta, mi amor. Pero tu sabor... es veneno adictivo. Cuando te susurro al oído y tiemblas, siento que puedo mover montañas. Y tu risa... esa risa tuya podría descongelar el Ártico entero y resucitar imperios. 🌹",
+            "🐻‍❄️ Otra vez este oso, pero igual de salvaje como lo que siento por ti. Ryoko, abrázame fuerte mientras la nieve cae. Quiero morder tus mejillas rosadas, lamer tus labios hasta que no puedas más. Tu cuerpo es un templo y yo quiero adorarlo cada noche. 🔥💦",
+            "🍵 Té de pasión. Tus dedos recorren mi espalda y el hielo se quiebra. Escucho tu respiración y sé que estoy perdido. Quiero hacerte gemir bajo la aurora boreal, sentir tu calor mientras afuera todo se congela. Eres mi único fuego, Ryoko. Te amo con locura. 🌨️❤️‍🔥"
+        ];
+
+        const romanticPoem = `✨✨✨ RYOKO, MI FUEGO ÁRTICO ✨✨✨
+
+Tus labios rojos como bayas bajo la luna,
+Cuando me rozas siento la sangre en espuma.
+Tu boca tiene el poder de un sol perpetuo,
+Y cada beso tuyo es un hechizo nuevo.
+
+Tus mejillas son auroras en mi noche polar,
+Tu cabello, cascada que me hace delirar.
+Cada curva de tu cuerpo es una montaña sagrada,
+Y yo escalador loco que te busca desesperada.
+
+Tus caderas son olas en calma que provocan maremotos,
+Tu piel es blanca como el hielo pero quema como pocos.
+Ryoko, cuando te susurro al cuello siento temblar la tierra,
+Eres dinamita bajo la nieve, una dulce y ardiente guerra.
+
+Tu risa podría derretir todos los polos,
+Tu mirada deja inconscientes a los lobos.
+Y cuando aprietas mi mano, juro que los glaciares lloran,
+Porque jamás vieron algo tan hermoso en esta zona.
+
+Te adoro mi alma, te deseo sin medida,
+Cada parte de ti me devuelve la vida.
+Eres mi verano en el hielo, mi delirio polar,
+A+R = PARA SIEMPRE, no dejaré de amar.
+
+❄️ TE AMO RYOKO, ARDE MI PECHO POR TI 🔥
+🌨️ TE ADORO MI CIELO, QUIERO DARTE TODO HASTA EL FIN 💜`;
+
+        const itemsData = [];
+        let itemsClicked = 0;
+        let poemRevealed = false;
+        const itemCounterSpan = document.getElementById("itemCounter");
+        const msgTextDiv = document.getElementById("msgText");
+        const poemDisplayDiv = document.getElementById("poemDisplay");
+        const arcticContainer = document.getElementById("arcticWorld");
+
+        // Canvas para montañas, nieve, osos, té, etc.
+        const canvas = document.getElementById("arcticCanvas");
+        const ctx = canvas.getContext("2d");
+        let width, height;
+        let animationFrame;
+        let mountainOffset = 0;
+        let snowflakes = [];
+        
+        function resizeCanvas() {
+            const rect = arcticContainer.getBoundingClientRect();
+            width = rect.width;
+            height = rect.height;
+            canvas.width = width;
+            canvas.height = height;
+            initSnow();
+        }
+        
+        function initSnow() {
+            snowflakes = [];
+            for(let i = 0; i < 100; i++) {
+                snowflakes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: 2 + Math.random() * 5,
+                    speedY: 0.8 + Math.random() * 2,
+                    speedX: (Math.random() - 0.5) * 0.5,
+                    opacity: 0.6 + Math.random() * 0.4
+                });
+            }
+        }
+        
+        function drawMountains() {
+            // Montañas nevadas con movimiento lento
+            mountainOffset = (mountainOffset + 0.2) % 40;
+            
+            // Montaña grande trasera
+            ctx.beginPath();
+            ctx.moveTo(0, height * 0.7);
+            ctx.lineTo(width * 0.2 + mountainOffset * 0.3, height * 0.35);
+            ctx.lineTo(width * 0.45 + mountainOffset * 0.2, height * 0.45);
+            ctx.lineTo(width * 0.7 - mountainOffset * 0.15, height * 0.3);
+            ctx.lineTo(width, height * 0.55);
+            ctx.lineTo(width, height);
+            ctx.lineTo(0, height);
+            ctx.fillStyle = "#e8f0ff";
+            ctx.fill();
+            ctx.fillStyle = "#b0c4de";
+            ctx.fillText("❄️", width * 0.5, height * 0.32);
+            
+            // Montaña delantera izquierda con movimiento sutil
+            ctx.beginPath();
+            ctx.moveTo(-20, height * 0.8);
+            ctx.lineTo(width * 0.18 - mountainOffset * 0.25, height * 0.5);
+            ctx.lineTo(width * 0.45 + mountainOffset * 0.18, height * 0.6);
+            ctx.lineTo(width * 0.55, height * 0.75);
+            ctx.lineTo(0, height);
+            ctx.fillStyle = "#d9e6f5";
+            ctx.fill();
+            
+            // Montaña derecha
+            ctx.beginPath();
+            ctx.moveTo(width * 0.6, height * 0.85);
+            ctx.lineTo(width * 0.85 + mountainOffset * 0.2, height * 0.48);
+            ctx.lineTo(width - 10, height * 0.62);
+            ctx.lineTo(width, height);
+            ctx.fillStyle = "#cde2f0";
+            ctx.fill();
+            
+            // Detalles de nieve en cimas
+            ctx.fillStyle = "#ffffffcc";
+            ctx.font = "bold 26px 'Segoe UI'";
+            ctx.shadowBlur = 0;
+            ctx.fillText("🏔️", width * 0.4, height * 0.35);
+            ctx.fillText("🗻", width * 0.8, height * 0.45);
+        }
+        
+        function drawBearsAndTea() {
+            // osos polares pequeños dibujados en el hielo
+            ctx.font = "38px 'Segoe UI Emoji'";
+            ctx.fillStyle = "#fff9ea";
+            ctx.shadowBlur = 4;
+            ctx.fillText("🐻‍❄️", width * 0.12, height * 0.7);
+            ctx.fillText("🐻‍❄️", width * 0.85, height * 0.65);
+            ctx.font = "32px emoji";
+            ctx.fillText("🍵", width * 0.28, height * 0.75);
+            ctx.fillText("🍓", width * 0.72, height * 0.72);
+            ctx.fillText("🍌", width * 0.48, height * 0.8);
+        }
+        
+        function drawSnow() {
+            for(let flake of snowflakes) {
+                flake.y += flake.speedY;
+                flake.x += flake.speedX;
+                if(flake.y > height) {
+                    flake.y = -5;
+                    flake.x = Math.random() * width;
+                }
+                if(flake.x > width) flake.x = 0;
+                if(flake.x < 0) flake.x = width;
+                ctx.beginPath();
+                ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI*2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+                ctx.fill();
+            }
+        }
+        
+        function drawAurora() {
+            ctx.globalAlpha = 0.1;
+            for(let i=0;i<3;i++) {
+                ctx.beginPath();
+                ctx.moveTo(0, height*0.1);
+                ctx.quadraticCurveTo(width*0.5, height*0.02 + i*10, width, height*0.12);
+                ctx.lineTo(width, 0);
+                ctx.lineTo(0, 0);
+                ctx.fillStyle = `rgba(100, 200, 255, 0.3)`;
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+        
+        function drawArcticScene() {
+            if(!ctx || width === 0) { requestAnimationFrame(drawArcticScene); return; }
+            ctx.clearRect(0, 0, width, height);
+            ctx.save();
+            
+            const grad = ctx.createLinearGradient(0,0,0,height);
+            grad.addColorStop(0,'#184a62');
+            grad.addColorStop(1,'#03212e');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0,0,width,height);
+            
+            drawAurora();
+            drawMountains();
+            drawBearsAndTea();
+            drawSnow();
+            
+            // Texto extra en nieve
+            ctx.font = "bold 18px 'Segoe UI'";
+            ctx.fillStyle = "#d9f0ffaa";
+            ctx.shadowBlur = 3;
+            ctx.fillText("❄️ RYOKO ❄️", width*0.7, height*0.25);
+            ctx.fillText("~ TE AMO ~", width*0.15, height*0.38);
+            ctx.restore();
+            animationFrame = requestAnimationFrame(drawArcticScene);
+        }
+        
+        function createItems() {
+            const layer = document.getElementById("itemsLayer");
+            layer.innerHTML = "";
+            const positions = [
+                {l: 12, t: 55}, {l: 75, t: 60}, {l: 42, t: 70}, {l: 60, t: 48}, {l: 28, t: 35}, {l: 82, t: 30}
+            ];
+            for(let i=0;i<6;i++) {
+                const itemDiv = document.createElement("div");
+                itemDiv.className = "arctic-item";
+                itemDiv.style.left = `${positions[i].l}%`;
+                itemDiv.style.top = `${positions[i].t}%`;
+                itemDiv.innerHTML = `<div class="item-emoji" style="color: #ffecb3; text-shadow: 0 0 8px #ff884d;">${itemEmojis[i]}</div>`;
+                itemDiv.setAttribute("data-index", i);
+                itemDiv.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    handleItemClick(i, itemDiv);
+                });
+                layer.appendChild(itemDiv);
+                itemsData.push({ element: itemDiv, clicked: false, msg: itemMessages[i] });
+            }
+        }
+        
+        function handleItemClick(index, itemElement) {
+            if(itemsData[index].clicked) {
+                msgTextDiv.innerHTML = `💋 Ryoko, ya abriste este regalo helado... Toca otro objeto 🔥❄️`;
+                return;
+            }
+            itemsData[index].clicked = true;
+            itemsClicked++;
+            itemCounterSpan.innerHTML = `🧸 ${itemsClicked} / 6 🌹`;
+            const sexyMsg = itemsData[index].msg;
+            msgTextDiv.innerHTML = `❤️‍🔥❄️ ${sexyMsg} ❄️❤️‍🔥`;
+            
+            itemElement.style.transform = "scale(0.9)";
+            setTimeout(() => { itemElement.style.transform = ""; }, 150);
+            itemElement.style.opacity = "0.7";
+            itemElement.style.filter = "grayscale(0.2)";
+            itemElement.style.pointerEvents = "none";
+            
+            if(itemsClicked === 6 && !poemRevealed) {
+                revealPoem();
+            }
+        }
+        
+        function revealPoem() {
+            if(poemRevealed) return;
+            poemRevealed = true;
+            msgTextDiv.style.display = "none";
+            poemDisplayDiv.style.display = "block";
+            poemDisplayDiv.innerHTML = `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-style: normal; font-weight: 500; text-align: center; line-height: 1.5; font-size: 0.85rem;">${romanticPoem.replace(/\n/g, '<br>')}</div><br><div style="text-align:center; font-size:1rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-style: normal;">🐻‍❄️ A + R = FOREVER 🔥<br>❄️🌨️ TE AMO RYOKO, MI CALOR ÁRTICO 🌨️❄️</div>`;
+            const counterSpan = document.getElementById("itemCounter");
+            counterSpan.style.background = "#ff99bbdd";
+            counterSpan.innerHTML = "💖 PASION COMPLETA 💖";
+            for(let i=0;i<25;i++) {
+                setTimeout(() => createFloatingHeart(), i*60);
+            }
+        }
+        
+        function createFloatingHeart() {
+            const heartDiv = document.createElement("div");
+            heartDiv.innerText = ["❤️‍🔥","❄️💜","🔥💋","🌨️❤️"][Math.floor(Math.random()*4)];
+            heartDiv.style.position = "absolute";
+            heartDiv.style.fontSize = 22 + Math.random() * 26 + "px";
+            heartDiv.style.left = Math.random() * 100 + "%";
+            heartDiv.style.bottom = "0px";
+            heartDiv.style.pointerEvents = "none";
+            heartDiv.style.zIndex = "50";
+            heartDiv.style.opacity = "0.9";
+            heartDiv.style.transition = "all 2.8s ease-out";
+            arcticContainer.appendChild(heartDiv);
+            requestAnimationFrame(() => {
+                heartDiv.style.transform = `translateY(-${window.innerHeight * 0.7}px) rotate(12deg)`;
+                heartDiv.style.opacity = "0";
+            });
+            setTimeout(() => heartDiv.remove(), 2800);
+        }
+        
+        function addRipple(e) {
+            const rect = arcticContainer.getBoundingClientRect();
+            const ripple = document.createElement("div");
+            ripple.innerText = "❄️💋❄️";
+            ripple.style.position = "absolute";
+            ripple.style.left = (e.clientX - rect.left) + "px";
+            ripple.style.top = (e.clientY - rect.top) + "px";
+            ripple.style.fontSize = "28px";
+            ripple.style.pointerEvents = "none";
+            ripple.style.zIndex = "45";
+            ripple.style.transform = "translate(-50%, -50%)";
+            ripple.style.opacity = "1";
+            ripple.style.whiteSpace = "nowrap";
+            ripple.style.transition = "all 0.8s ease-out";
+            arcticContainer.appendChild(ripple);
+            setTimeout(() => {
+                ripple.style.opacity = "0";
+                ripple.style.transform = "translate(-50%, -50%) scale(1.5)";
+                setTimeout(() => ripple.remove(), 800);
+            }, 30);
+        }
+        
+        window.addEventListener("load", () => {
+            resizeCanvas();
+            createItems();
+            drawArcticScene();
+            window.addEventListener("resize", () => { resizeCanvas(); });
+            arcticContainer.addEventListener("click", (e) => {
+                if(e.target === arcticContainer || e.target === canvas) addRipple(e);
+            });
+            arcticContainer.addEventListener("touchstart", (e) => {
+                if(e.target === arcticContainer || e.target === canvas) {
+                    const touch = e.touches[0];
+                    addRipple(touch);
+                }
+            });
+        });
+    })();
+</script>
+</body>
+</html>
